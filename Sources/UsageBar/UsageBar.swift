@@ -13,7 +13,7 @@ struct UsageBar {
 }
 
 @MainActor final class StatusController: NSObject, NSApplicationDelegate {
-  let model = LocalUsage()
+  let model = LocalUsage(archiveURL: BoardArchive.location)
   private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
   private let popover = NSPopover()
   private var fallback: NSWindow?
@@ -49,7 +49,8 @@ struct UsageBar {
   private func presentOnLaunch(attempt: Int) {
     guard !popover.isShown, fallback?.isVisible != true else { return }
     if let frame = item.button?.window?.frame, frame.height > 0,
-      NSScreen.screens.contains(where: { $0.frame.intersects(frame) }) {
+      NSScreen.screens.contains(where: { $0.frame.intersects(frame) })
+    {
       show()
       if popover.isShown { return }
     }
@@ -63,7 +64,8 @@ struct UsageBar {
   }
   private func showWindow() {
     if fallback == nil {
-      let window = NSWindow(contentViewController: NSHostingController(rootView: LivePanel(model: model)))
+      let window = NSWindow(
+        contentViewController: NSHostingController(rootView: LivePanel(model: model)))
       window.title = "Usage Bar"
       window.styleMask = [.titled, .closable]
       window.isReleasedWhenClosed = false
@@ -84,7 +86,10 @@ struct UsageBar {
       "Usage Bar · 点击查看剩余额度", "Usage Bar · Click to view remaining usage")
   }
   @objc func toggle() {
-    if fallback?.isVisible == true { fallback?.close(); return }
+    if fallback?.isVisible == true {
+      fallback?.close()
+      return
+    }
     if popover.isShown { popover.close() } else { show() }
   }
   func show() {
@@ -103,6 +108,99 @@ struct LivePanel: View {
 }
 
 @MainActor final class LocalUsage: ObservableObject {
+  @Published var comparing = true {
+    didSet {
+      compareConfirm = false
+      confirm = false
+      onChange?()
+    }
+  }
+  @Published var boardDemo = true
+  @Published var board = [AccountRow]()
+  @Published var loadingBoard = false
+  @Published var compareConfirm = false
+  @Published var nicknames = [String: String]()
+  @Published var pinned: String?
+  let archiveURL: URL?
+  @Published var saveError = false
+  @Published var importEmpty = false
+  @Published var showEntry = false
+  @Published var entry = Entry()
+  init(archiveURL: URL? = nil) {
+    self.archiveURL = archiveURL
+    if let url = archiveURL, let state = BoardArchive.restore(from: url) {
+      board = state.rows
+      nicknames = state.nicknames
+      pinned = state.pinned
+      boardDemo = false
+    }
+  }
+  func persist() {
+    guard let url = archiveURL else { return }
+    do {
+      try BoardArchive(rows: board, nicknames: nicknames, pinned: pinned).save(to: url)
+      saveError = false
+    } catch { saveError = true }
+  }
+  func addBatch(_ rows: [AccountRow], label: String) {
+    guard !rows.isEmpty, rows.allSatisfy({ $0.isValid(.now) }), !loadingBoard else { return }
+    for row in rows {
+      board.removeAll { $0.id == row.id }
+      board.append(row)
+      nicknames[row.account] = label
+    }
+    boardDemo = false
+    importEmpty = false
+    persist()
+    onChange?()
+  }
+  func forget(_ row: AccountRow) {
+    guard !loadingBoard else { return }
+    board.removeAll { $0.id == row.id }
+    if !board.contains(where: { $0.account == row.account }) { nicknames[row.account] = nil }
+    if pinned == row.id { pinned = nil }
+    boardDemo = board.isEmpty
+    persist()
+    onChange?()
+  }
+  func pin(_ row: AccountRow) {
+    guard !boardDemo, board.contains(row) else { return }
+    pinned = row.id
+    persist()
+    onChange?()
+  }
+  func activeRow(_ now: Date) -> AccountRow? {
+    if boardDemo { return AccountRow.demo(at: now).first }
+    if let pinned { return board.first { $0.id == pinned } }
+    return board.first
+  }
+  func clearBoard() {
+    guard !loadingBoard else { return }
+    board = []
+    nicknames = [:]
+    pinned = nil
+    boardDemo = true
+    compareConfirm = false
+    importEmpty = false
+    persist()
+    onChange?()
+  }
+  func readBoard() {
+    guard !loadingBoard, compareConfirm else { return }
+    compareConfirm = false
+    loadingBoard = true
+    boardDemo = false
+    onChange?()
+    Task {
+      let result = await Task.detached(priority: .userInitiated) { LocalBridge.load() }.value
+      importEmpty = result.isEmpty
+      board = AccountRow.latest(board + result, now: .now)
+      boardDemo = board.isEmpty
+      if !result.isEmpty { persist() }
+      loadingBoard = false
+      onChange?()
+    }
+  }
   @Published var demo = true
   @Published var busy = false
   @Published var error = false
@@ -114,7 +212,21 @@ struct LivePanel: View {
   var onChange: (() -> Void)?
   func copy(_ cn: String, _ en: String) -> String { chinese ? cn : en }
   func caption(_ time: Date) -> String {
-    if demo { return copy("示例 43%", "Demo 43%") }
+    if comparing && !boardDemo {
+      if loadingBoard { return copy("读取中", "Reading…") }
+      guard let row = activeRow(time) else { return "—" }
+      let prefix =
+        row.tool == .codex
+        ? "C" : (row.groupLabel == "Gemini" ? "AG" : "A·" + String(row.groupLabel.prefix(2)))
+      let pieces =
+        row.usage.title(at: time, failed: false)?.split(separator: " ").dropFirst().joined(
+          separator: " ") ?? "—"
+      let code =
+        nicknames[row.account].flatMap { $0.isEmpty ? nil : String($0.prefix(6)) }
+        ?? String(row.shortCode.prefix(4))
+      return prefix + "·" + code + " " + pieces
+    }
+    if comparing || demo { return copy("示例 43%", "Demo 43%") }
     if busy { return copy("读取中", "Reading…") }
     return snapshot.title(at: time, failed: error) ?? "Codex —"
   }
@@ -158,7 +270,8 @@ struct UsagePanel: View {
           width: 32, height: 32
         ).background(ink, in: RoundedRectangle(cornerRadius: 9))
         Text("Usage Bar").font(.system(size: 17, weight: .semibold, design: .rounded))
-        Text(model.demo ? t("示例", "DEMO") : t("本机", "LOCAL")).font(.system(size: 10, weight: .bold))
+        Text((model.comparing ? model.boardDemo : model.demo) ? t("示例", "DEMO") : t("本机", "LOCAL"))
+          .font(.system(size: 10, weight: .bold))
           .tracking(0.6)
           .padding(.horizontal, 7).padding(.vertical, 4).background(
             .mint.opacity(0.18), in: Capsule())
@@ -166,7 +279,16 @@ struct UsagePanel: View {
         Button(t("EN", "中文")) { model.chinese.toggle() }.buttonStyle(.borderless).help(
           t("切换为英文", "Switch to Chinese"))
       }
-      if model.confirm {
+      Picker("", selection: $model.comparing) {
+        Text(t("账号对照", "Accounts")).tag(true)
+        Text(t("Codex 本机记录", "Local Codex")).tag(false)
+      }.pickerStyle(.segmented).labelsHidden().disabled(
+        model.busy || model.loadingBoard || model.showEntry)
+      if model.comparing && model.showEntry {
+        AddReading(model: model, entry: model.entry) { model.showEntry = false }
+      } else if model.comparing {
+        CompareView(model: model, now: now)
+      } else if model.confirm {
         Text(t("允许读取本机记录？", "Read local Codex records?")).font(.headline)
         Text(
           t(
@@ -227,12 +349,20 @@ struct UsagePanel: View {
           Button(model.demo ? t("查看本机额度…", "View local usage…") : t("刷新", "Refresh")) {
             if model.demo { model.confirm = true } else { model.refresh() }
           }.buttonStyle(.borderedProminent).tint(ink).controlSize(.large)
+          if !model.demo && !model.error {
+            Button(t("加入对照", "Compare")) {
+              model.entry = Entry(fromLocal: true)
+              model.comparing = true
+              model.showEntry = true
+            }
+          }
           if !model.demo { Button(t("返回示例", "Demo")) { model.reset() } }
           Spacer()
           Button(t("退出", "Quit")) { NSApp.terminate(nil) }.buttonStyle(.borderless)
         }
       }
-    }.padding(20).frame(width: 354).fixedSize(horizontal: false, vertical: true)
+    }.padding(20).frame(width: model.comparing ? 462 : 354).fixedSize(
+      horizontal: false, vertical: true)
   }
   private func stamp(_ date: Date) -> String {
     date.formatted(

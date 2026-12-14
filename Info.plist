@@ -3,8 +3,8 @@
 <key>CFBundleExecutable</key><string>UsageBar</string>
 <key>CFBundleIdentifier</key><string>io.github.yvain57-afk.UsageBar</string>
 <key>CFBundleName</key><string>Usage Bar</string>
-<key>CFBundleShortVersionString</key><string>0.2.0</string>
-<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleShortVersionString</key><string>0.3.0</string>
+<key>CFBundleVersion</key><string>5</string>
 <key>CFBundleIconFile</key><string>UsageBar</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>CFBundlePackageType</key><string>APPL</string>

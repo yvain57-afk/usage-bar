@@ -1,10 +1,10 @@
 # Usage Bar for Mac
 
-[**Visit the website**](https://yvain57-afk.github.io/usage-bar/) · [**Download for Mac · 下载 Mac 版**](https://github.com/yvain57-afk/usage-bar/releases/download/v0.2.0/UsageBar-0.2.0.zip) · [Report a problem](https://github.com/yvain57-afk/usage-bar/issues/new?template=bug.md)
+[**Visit the website**](https://yvain57-afk.github.io/usage-bar/) · [**Download for Mac · 下载 Mac 版**](https://github.com/yvain57-afk/usage-bar/releases/download/v0.3.0/UsageBar-0.3.0.zip) · [Report a problem](https://github.com/yvain57-afk/usage-bar/issues/new?template=bug.md)
 
-See how much of your weekly and five-hour Codex limits was left at the last recorded turn. The menu bar shows your weekly percentage first. If only a five-hour reading is available, it says **5h**. Missing windows stay hidden.
+Compare weekly and five-hour limits across Codex and Antigravity accounts in your Mac menu bar. Pin the reading you care about and see when it resets. The app works offline. You decide which account each reading belongs to.
 
-<img src="docs/preview-en.png" width="346" alt="Weekly and five-hour demo readings in English" /> <img src="docs/preview-zh.png" width="346" alt="中文示例中的每周和五小时额度" />
+<img src="docs/preview-en.png" width="355" alt="Four example accounts with a pinned weekly percentage and reset times" /> <img src="docs/preview-zh.png" width="355" alt="四个示例账号的周额度、五小时额度和重置倒计时" />
 
 ## Looking for 5 Mac testers · 招募 5 位试用者
 
@@ -16,14 +16,15 @@ Use two Codex accounts or switch between coding tools? [Tell us which limits you
 
 Unzip, move UsageBar to Applications, then open it. The universal download is signed with Developer ID and notarized by Apple. You only need Swift if you want to build from source.
 
-The panel opens in **Demo** with sample numbers. Choose **View local usage… → Read once** to read a snapshot. Click **Refresh** after another turn to get newer data. **Demo** clears the local reading. The timer updates the countdown only. No automatic session reads, sign-in, analytics or network requests.
+The first launch uses fictional readings. Try the tool filters, then add your own.
 
-| Menu bar | Meaning |
-| --- | --- |
-| Pro 43% | 43% of the weekly allowance remained when recorded |
-| Plus 5h 76% | Only the five-hour reading is usable |
-| Pro ~43% | The record is at least five minutes old |
-| Codex — | No usable record or the reset time has passed |
+1. **Codex**. Choose **Local Codex → View local usage… → Read once**. Check the timestamp and the account you used. Click **Compare**, enter a nickname and choose **Save on Mac**. The latest session may belong to a previous login.
+2. **Antigravity**. Choose **Accounts → Add reading → Antigravity**. Enter a nickname and the remaining percentages for a model group. You can also paste an existing `agy usage --json` report and set its original reading time. Only the weekly and five-hour windows are supported.
+3. **Compare**. Use different nicknames for different accounts in the same tool. Reuse a nickname to update that account and model group. Right-click a row to manage it. The pin keeps a reading in the menu bar without switching your login.
+
+The two providers can have different reset times. A dash means a limit was unavailable. An expired reading is hidden. The menu bar prefers the weekly reading, falls back to **5h**, and uses **~** when a reading is five minutes old. Only the clock updates automatically.
+
+**Scope.** This release compares snapshots. It does not sign you in or poll providers. Refreshing the Local Codex tab does not overwrite your saved accounts. Confirm the nickname again to update a saved reading. Antigravity’s Claude / GPT group is separate from a standalone Claude subscription.
 
 ## Build from source
 
@@ -39,14 +40,20 @@ The script builds a universal app for Intel and Apple silicon and signs it local
 
 ## Privacy and accuracy
 
-Only after confirmation, Usage Bar looks in `~/.codex/sessions` for JSONL files modified within eight days. It reads up to the last 1 MiB of each candidate file. Fragments may include chat text. The reader extracts usage in memory and never uploads or saves those fragments. It does not read account credentials. If you change accounts, the latest snapshot may belong to another account. Check Codex for a live balance. Use synthetic data in bug reports and leave out logs and personal details.
+Usage Bar makes no network requests and includes no analytics. It does not read login credentials or run external quota commands.
+
+- After confirmation, **Local Codex** checks `~/.codex/sessions` for files changed within eight days. It reads up to the last 1 MiB of each candidate. Fragments may include chats and are processed in memory. The account is unverified.
+- **Save on Mac** persists only the comparison data, including nicknames, local account codes, model groups, readings, timestamps and pin selection in `~/Library/Application Support/UsageBar/board.json`. Raw pasted reports and session text are excluded. Use a non-sensitive nickname. Remove individual readings from the context menu.
+- **More → Import legacy…** optionally reads compatible Codex and Antigravity snapshots from the older Codex用量 app on this Mac. Imported codes and manually assigned nicknames are separate. No legacy app is required.
+- Share synthetic examples only when reporting a problem. Keep logs, addresses and account data private.
 
 ## 中文说明
 
-下载上方的 Mac 版，解压后将 UsageBar 拖入「应用程序」并双击打开。已通过苹果公证，无需编译。需要 macOS 14 或更高版本，支持苹果芯片和英特尔芯片。首次打开会弹出示例面板。点击右上角的「中文」切换语言。选择「查看本机额度…」再点「读取一次」，才会读取本机记录。「刷新」只重读一次，「返回示例」清空界面里的本机读数。重置倒计时会自动更新，额度数字以最近一次读取为准。
+支持 macOS 14 及以上的苹果芯片和英特尔 Mac。下载后解压，拖入「应用程序」再打开。首次显示示例，右上角可切换语言。
 
-菜单栏默认显示每周剩余额度。只有五小时额度可用时会带上 5h。出现 ~ 表示记录已有至少五分钟，出现 — 代表还没有可用的读数或已到重置时间。只提供一项额度时，另一项不会被当成零。
+- **Codex**　点「Codex 本机记录」→「查看本机额度」→「读取一次」。确认时间和账号后，点「加入对照」，填写昵称并保存。刚切换过账号时，最近记录可能属于上一个账号。
+- **Antigravity**　在「账号对照」里点「添加读数」，按模型组填写剩余百分比，或粘贴已有用量报告并核对记录时间。这里的 Claude / GPT 是 Antigravity 内的模型组。
+- **多账号**　同一工具的不同账号请用不同昵称。更新某个账号时沿用原昵称。右键管理记录，点图钉固定到菜单栏。读数满五分钟会标旧，重置后不再显示过期百分比。倒计时自动走，额度需要自行更新。
+- **隐私**　全程离线。确认后才读取最近八天的本机会话文件，每个最多读取末尾 1 MiB。片段可能包含对话，仅在内存中处理。保存后会在本机保留昵称、账号代号、读数、时间和固定选择，不保存原始报告或对话。旧版用户可从「更多」导入本机记录。
 
-程序只检查默认会话目录里最近八天改动过的文件，每个文件最多读取末尾 1 MiB。片段可能包含对话，只在内存里提取额度，不保存或上传。用过多个账号时，记录可能属于另一个账号。如果没有读数，先在 Codex 完成一次对话再刷新。反馈问题时请勿上传真实会话记录。
-
-[MIT](LICENSE) · AprilCat Labs. Independent project, unaffiliated with OpenAI.
+[MIT](LICENSE) · AprilCat Labs. Independent project, unaffiliated with OpenAI or Google.
