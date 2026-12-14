@@ -1,0 +1,52 @@
+*{box-sizing:border-box}
+:root{--ink:#122e29;--green:#06624e;--line:#cdd7ce}
+body{margin:auto;width:min(1170px,89%);background:#f8f8f2;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+header,nav,footer,.brand,.download,figcaption,.menubar,.menubar strong,figcaption div{display:flex;align-items:center}
+header,footer,figcaption{justify-content:space-between}
+header{padding:26px 0;border-bottom:1px solid var(--line)}
+a{color:inherit;text-decoration:none}
+a:hover,summary:hover{color:var(--green);text-decoration:underline;text-underline-offset:4px}
+.brand{gap:9px;letter-spacing:-.8px;font-size:23px;font-weight:700}
+nav{gap:32px;font-weight:550;font-size:15px}
+.intro{display:grid;grid-template-columns:.92fr 1.08fr;gap:5%;align-items:center;padding:68px 0 76px}
+.kicker,.three b{font:600 12px ui-monospace,monospace;letter-spacing:.11em;color:var(--green);text-transform:uppercase}
+.kicker:before{display:inline-block;content:"";width:9px;height:9px;background:#0a9d78;border-radius:50%;margin-right:10px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+h1{font-size:clamp(54px,6.45vw,86px);line-height:.99;letter-spacing:-.059em;margin:22px 0 24px}
+em{color:var(--green)}
+p{line-height:1.58;color:#405953;text-wrap:pretty}
+.copy p{font-size:clamp(18px,1.6vw,21px);max-width:22em}
+.download{background:var(--green);color:white;gap:11px;width:fit-content;margin:32px 0 14px;padding:17px 25px;border-radius:15px;font-size:17px;font-weight:650}
+.download:hover{background:#064e40;color:white;text-decoration:none}
+small,figcaption{display:block;font-size:14px;line-height:1.5;color:#506861}
+.textlink{display:inline-block;color:var(--green);font-weight:600;margin-top:18px;font-size:14px}
+.desktop{background:center/cover url(ridge.svg);overflow:hidden;border-radius:25px;padding-bottom:64px;box-shadow:0 1px 2px #1a352219}
+.menubar{gap:16px;padding:0 21px;height:36px;background:#fff6;color:#112f34;font-size:13px;font-weight:500;margin-bottom:18px}
+.menubar strong{gap:2px;margin-left:auto;height:29px;background:#17373024;border-radius:7px;padding:0 9px;font-weight:600}
+.menubar i{align-self:flex-end;width:3px;height:7px;margin-bottom:8px;border-radius:1px;background:currentColor}
+.menubar i+i{height:10px}
+.menubar i+i+i{height:13px;margin-right:4px}
+.panel{display:block;width:min(354px,90%);height:auto;box-shadow:0 12px 32px #002b3450,0 1px 4px #0002;border-radius:20px;margin:auto;outline:1px solid #fff;outline-offset:-1px}
+figcaption{display:flex;padding:15px 2px 0;gap:8px}
+figcaption div{gap:2px;border:1px solid var(--line);border-radius:25px;padding:3px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;border-radius:20px;padding:4px 14px}
+button[aria-pressed=true]{background:#d7eee3;color:#064b3e;font-weight:600}
+.steps,.faq,footer{border-top:1px solid var(--line);padding:68px 0 80px}
+h2{font-size:clamp(38px,4.4vw,59px);line-height:1.02;letter-spacing:-.049em}
+.three,.faq{display:grid;grid-template-columns:repeat(3,1fr);gap:6%}
+.three{margin-top:50px}
+h3{font-size:21px;letter-spacing:-.035em;margin:12px 0 10px}
+.faq{grid-template-columns:1fr 1.3fr}
+details{border-bottom:1px solid var(--line);padding:21px 0}
+details:first-child{padding-top:0}
+summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;font-size:18px;font-weight:600;letter-spacing:-.02em;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--green)}
+details[open] summary:after{content:"−"}
+details p{margin:12px 28px 0 0}
+footer{padding:35px 0 52px;gap:24px;flex-wrap:wrap}
+footer small{margin-top:7px}
+@media(max-width:940px){.menubar>span{display:none}.intro{gap:3%}.desktop{padding-bottom:42px}nav{gap:18px}}
+@media(max-width:760px){body{max-width:540px}header{padding:14px 0}.brand{font-size:19px;gap:5px}.brand img{width:36px;height:36px}nav{font-size:14px;gap:14px}header nav a:nth-child(2){display:none}.intro,.faq,.three{grid-template-columns:1fr;gap:36px}.intro,.steps,.faq{padding:42px 0}h1{font-size:clamp(45px,12.8vw,68px);margin:18px 0}.download{margin-top:24px}.menubar{gap:10px;padding:0 13px;font-size:12px}.three{margin-top:26px}.faq br{display:none}.desktop{padding-bottom:32px}.panel{border-radius:16px}footer{padding:24px 0}figcaption,small{font-size:13px}}
+@media(max-width:365px){header nav a:first-child{display:none}.menubar>b{display:none}.download{font-size:16px}button{padding:4px 9px}}

@@ -65,3 +65,27 @@ extension ReaderTests {
     XCTAssertEqual(model.caption(tick), "示例 43%")
   }
 }
+extension ReaderTests {
+  func testWeeklyOnlyWithoutTokenDetails() throws {
+    let s = event("12").replacingOccurrences(of: "300,", with: "10080,").replacingOccurrences(
+      of: "300}", with: "10080}"
+    ).replacingOccurrences(of: "\"info\":{},", with: "")
+    let result = try read([s])
+    XCTAssertNil(result.fiveHour)
+    XCTAssertEqual(result.oneWeek?.remainingPercent, 88)
+  }
+  @MainActor func testCannotReadUntilOptIn() {
+    let m = LocalUsage()
+    m.refresh()
+    XCTAssertTrue(m.demo)
+    XCTAssertFalse(m.busy)
+    m.confirm = true
+    m.reset()
+    XCTAssertFalse(m.confirm)
+    XCTAssertNil(m.snapshot.lastUpdatedAt)
+  }
+  func testBadResetIgnored() throws {
+    let bad = event("22").replacingOccurrences(of: "300}", with: "300,\"resets_at\":false}")
+    XCTAssertThrowsError(try read([bad]))
+  }
+}

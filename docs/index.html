@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Usage Bar — Codex limits in your Mac menu bar</title>
+<meta name="description" content="See your last recorded weekly and five-hour Codex limits, with reset times, right in the Mac menu bar. Free, open source and local to your Mac.">
+<meta name="theme-color" content="#f8f8f2">
+<link rel="icon" href="icon.png">
+<link rel="canonical" href="https://yvain57-afk.github.io/usage-bar/">
+<meta property="og:image" content="https://yvain57-afk.github.io/usage-bar/preview-en.png">
+<meta property="og:title" content="Usage Bar for Mac">
+<meta property="og:description" content="Check how much Codex usage you have left before starting your next task.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="brand" href="./"><img width="46" height="46" src="icon.png" alt="">Usage Bar</a><nav><a href="#guide">How it works</a><a href="#privacy">Privacy</a><a href="https://github.com/yvain57-afk/usage-bar">GitHub <span aria-hidden="true">↗</span></a></nav></header>
+<main>
+<section class="intro">
+<div class="copy">
+<div class="kicker">Codex usage for macOS</div>
+<h1>How much<br>do I have <em>left?</em></h1>
+<p>Check your last recorded Codex limits and see when they reset, right from your Mac menu bar.</p>
+<a class="download" href="https://github.com/yvain57-afk/usage-bar/archive/refs/heads/main.zip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download source</a>
+<small>macOS 14+ · Apple notarization pending</small>
+<a class="textlink" href="https://github.com/yvain57-afk/usage-bar#build-from-source">Build instructions ↗</a>
+</div>
+<figure>
+<div class="desktop">
+<div class="menubar" aria-hidden="true"><b>Finder</b><span>File</span><span>Edit</span><strong><i></i><i></i><i></i> <span id="title">Demo 43%</span></strong><svg width="18" height="15" viewBox="0 0 18 15" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M1 5Q9 -2 17 5M4 8Q9 4 14 8M7 11Q9 9 11 11"/></svg>8:00 AM</div>
+<img class="panel" width="708" height="652" src="preview-en.png" alt="Demo showing 43% left for the week and 76% for the five-hour window.">
+</div>
+<figcaption>Demo preview <div role="group" aria-label="Preview language"><button aria-pressed="true" data-lang="en">English</button><button aria-pressed="false" data-lang="zh" lang="zh">中文</button></div></figcaption>
+</figure>
+</section>
+<section class="steps" id="guide">
+<h2>Before you start another task</h2>
+<div class="three">
+<article id="install"><b>01</b><h3>Open Usage Bar</h3><p>Build the app with Apple’s Swift tools and open it. A demo panel appears under the chart icon in your menu bar.</p></article>
+<article><b>02</b><h3>Check once</h3><p>Choose <strong>View local usage…</strong>, then <strong>Read once</strong>. Usage Bar looks for the latest limits saved by Codex on this Mac.</p></article>
+<article><b>03</b><h3>Know when to refresh</h3><p>The countdown moves on its own. The percentage changes when you click <strong>Refresh</strong> and a new record is available.</p></article>
+</div></section>
+<section class="faq" id="privacy"><h2>What stays<br> on your Mac?</h2><div>
+<details open><summary>What can Usage Bar read?</summary><p>After you confirm, the app checks the ends of recent Codex session files. These fragments can include chat text. It extracts usage in memory and never uploads or saves the fragments. No sign-in, analytics or background scans.</p></details>
+<details><summary>What does the menu bar number mean?</summary><p>It shows the weekly percentage remaining when available. A “5h” label means only the five-hour reading is usable. A tilde (~) marks a reading at least five minutes old. A dash means there’s no usable reading or a reset has passed.</p></details>
+<details><summary>Why might the numbers differ from Codex?</summary><p>This is a snapshot. Codex may report only one window. If you switch accounts, your latest record can belong to a different account. Check Codex directly for your current balance.</p></details>
+<details><summary>What if no record appears?</summary><p>Finish a turn in Codex on this Mac, then click Refresh. Usage Bar checks only the default sessions folder. It skips files unchanged for eight days and reads up to the last 1 MiB of each recent file.</p></details>
+<details><summary>Can I change the language or clear the display?</summary><p>Choose 中文 or EN in the top right. Click Demo to clear the local reading, or Quit to close the app. Each launch starts in demo mode.</p></details>
+</div></section>
+</main>
+<footer><div><b>Usage Bar · AprilCat Labs</b><small>Independent open-source software. Unaffiliated with OpenAI.</small></div><nav><a href="https://github.com/yvain57-afk/usage-bar/tree/main">v0.2.0</a><a href="https://github.com/yvain57-afk/usage-bar/blob/main/LICENSE">MIT license</a><a href="https://github.com/yvain57-afk/usage-bar/issues/new?template=bug.md">Feedback ↗</a></nav></footer>
+<script>
+const choices = document.querySelectorAll('button[data-lang]');
+for (const button of choices) button.addEventListener('click',()=>{
+ const lang=button.dataset.lang;
+ const panel=document.querySelector('.panel');
+ panel.src='preview-'+lang+'.png';
+ panel.alt=(lang==='zh'?'Chinese':'English')+' demo showing 43% weekly and 76% five-hour usage remaining.';
+ document.getElementById('title').textContent=lang==='zh'?'示例 43%':'Demo 43%';
+ for (const choice of choices) choice.setAttribute('aria-pressed',String(choice===button));
+});
+</script>
+</body></html>

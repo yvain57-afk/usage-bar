@@ -95,7 +95,7 @@ struct CodexUsageReader: Sendable {
         break
       }
 
-      for event in try latestUsageEvents(in: candidateFile.url) {
+      for event in (try? latestUsageEvents(in: candidateFile.url)) ?? [] {
         if event.isMainCodex,
           latestMainEvent.map({ event.timestamp > $0.timestamp }) ?? true
         {
@@ -133,7 +133,9 @@ struct CodexUsageReader: Sendable {
 
     var result: [SessionFile] = []
     for case let fileURL as URL in enumerator {
-      let resourceValues = try fileURL.resourceValues(forKeys: resourceKeys)
+      guard let resourceValues = try? fileURL.resourceValues(forKeys: resourceKeys) else {
+        continue
+      }
       guard resourceValues.isSymbolicLink != true, resourceValues.isRegularFile == true else {
         continue
       }
@@ -197,8 +199,7 @@ struct CodexUsageReader: Sendable {
       let timestampString = object["timestamp"] as? String,
       let payload = object["payload"] as? [String: Any],
       payload["type"] as? String == "token_count",
-      let rateLimits = payload["rate_limits"] as? [String: Any],
-      let info = payload["info"] as? [String: Any]
+      let rateLimits = payload["rate_limits"] as? [String: Any]
     else {
       return nil
     }
@@ -214,6 +215,7 @@ struct CodexUsageReader: Sendable {
       .compactMap { parseRateWindow(from: rateLimits[$0] as? [String: Any]) }
     let fiveHour = windows.first { $0.windowMinutes == 300 }
     let oneWeek = windows.first { $0.windowMinutes == 10_080 }
+    let info = payload["info"] as? [String: Any] ?? [:]
     let lastTurnTokens =
       ((info["last_token_usage"] as? [String: Any])?["total_tokens"] as? NSNumber)?.intValue
 
@@ -239,8 +241,12 @@ struct CodexUsageReader: Sendable {
       return nil
     }
 
-    let resetsAt = (object["resets_at"] as? NSNumber).map {
-      Date(timeIntervalSince1970: $0.doubleValue)
+    var resetsAt: Date?
+    if let reset = object["resets_at"], !(reset is NSNull) {
+      guard let n = reset as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID(),
+        (1...253_402_300_799).contains(n.doubleValue)
+      else { return nil }
+      resetsAt = Date(timeIntervalSince1970: n.doubleValue)
     }
     return RateWindowSnapshot(
       usedPercent: usedPercent, windowMinutes: minutes.intValue, resetsAt: resetsAt)

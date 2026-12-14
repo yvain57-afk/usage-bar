@@ -1,25 +1,25 @@
-# Usage Bar · 菜单栏额度查看器
+# Usage Bar for Mac
 
-**[下载源码 · Download source](https://github.com/yvain57-afk/usage-bar/archive/refs/tags/v0.1.0.zip)**　·　[反馈 · Report a problem](https://github.com/yvain57-afk/usage-bar/issues/new?template=bug.md)
+[**Visit the website**](https://yvain57-afk.github.io/usage-bar/) · [**Download source**](https://github.com/yvain57-afk/usage-bar/archive/refs/heads/main.zip) · [Report a problem](https://github.com/yvain57-afk/usage-bar/issues/new?template=bug.md)
 
-<img src="preview-zh.png" width="346" alt="中文示例，显示五小时与每周额度" /> <img src="preview-en.png" width="346" alt="Demo with weekly and five-hour limits" />
+See how much of your weekly and five-hour Codex limits was left at the last recorded turn. The menu bar shows your weekly percentage first. If only a five-hour reading is available, it says **5h**. Missing windows stay hidden.
 
-A small offline macOS utility for the latest recorded Codex limits. It starts in demo mode. Open the menu and explicitly choose to read local records. No sign-in, telemetry, scheduled scans or network calls.
+<img src="docs/preview-en.png" width="346" alt="Weekly and five-hour demo readings in English" /> <img src="docs/preview-zh.png" width="346" alt="中文示例中的每周和五小时额度" />
 
-下载并解压，按下方步骤编译打开。在 Mac 顶部找「示例 43%」。示例固定显示五小时剩余 76%、每周剩余 43%。点「查看本机额度…」再点「读取一次」才会读取本机记录。点「刷新」重读一次，点「返回示例」清空界面中的本机读数。点右上角切换语言，用「退出」关闭。重置倒计时随界面刷新，额度数值只在你点击读取时更新。
+## First launch
 
-| 标记 | 含义 |
+The panel opens in **Demo** with sample numbers. Choose **View local usage… → Read once** to read a snapshot. Click **Refresh** after another turn to get newer data. **Demo** clears the local reading. The timer updates the countdown only. No automatic session reads, sign-in, analytics or network requests.
+
+| Menu bar | Meaning |
 | --- | --- |
-| Pro 43% | 周额度记录还剩 43% |
-| 5h | 当前只有五小时读数可用 |
-| ~ | 记录已过五分钟，实际值可能变了 |
-| — | 缺少可用读数，或已到重置时间 |
+| Pro 43% | 43% of the weekly allowance remained when recorded |
+| Plus 5h 76% | Only the five-hour reading is usable |
+| Pro ~43% | The record is at least five minutes old |
+| Codex — | No usable record or the reset time has passed |
 
-## Build · 本机编译
+## Build from source
 
-需要 macOS 14 或更新版本以及 Apple 的 Swift 开发工具。解压源码，在项目文件夹打开终端，依次执行以下三行。首次使用可先看示例，无需登录。
-
-macOS 14+, Swift 5.9+ with the macOS SDK. Open Terminal in the extracted folder and run
+Use macOS 14 or later and Apple's Swift toolchain with the macOS SDK. No third-party packages are required. From the extracted project folder, run
 
 ```sh
 swift test
@@ -27,14 +27,18 @@ swift test
 open .build/UsageBar.app
 ```
 
-The build uses local signing only. No developer account required. The identifier is separate from the original private utility. No package dependencies.
+The script builds a universal app for Intel and Apple silicon and signs it locally. The local build does not require an Apple developer account.
 
-## Data boundary · 数据范围
+## Privacy and accuracy
 
-Reads up to the last 1 MiB of recent JSONL session files in ~/.codex/sessions, modified within eight days. Fragments may contain conversation text. Nothing is uploaded or written by the reader. Only selected usage events are retained in memory. If multiple accounts share the folder the latest record may belong to another account. This is a local estimate, not a live balance.
+Only after confirmation, Usage Bar looks in `~/.codex/sessions` for JSONL files modified within eight days. It reads up to the last 1 MiB of each candidate file. Fragments may include chat text. The reader extracts usage in memory and never uploads or saves those fragments. It does not read account credentials. If you change accounts, the latest snapshot may belong to another account. Check Codex for a live balance. Use synthetic data in bug reports and leave out logs and personal details.
 
-本版只读默认目录。切换过账号时请到官方用量页核实。文件格式变化、最近片段里没有额度、目录不可读或记录过期，都可能导致没有数字。不会尝试其他登录方式。反馈问题只需系统版本和复现操作，切勿附带真实日志。
+## 中文说明
 
-## License
+需要 macOS 14 或更高版本，支持苹果芯片和英特尔芯片。首次打开会弹出示例面板。点击右上角的「中文」切换语言。选择「查看本机额度…」再点「读取一次」，才会读取本机记录。「刷新」只重读一次，「返回示例」清空界面里的本机读数。重置倒计时会自动更新，额度数字以最近一次读取为准。
 
-[MIT](LICENSE) · AprilCat Labs. Independent utility, unaffiliated with OpenAI.
+菜单栏默认显示每周剩余额度。只有五小时额度可用时会带上 5h。出现 ~ 表示记录已有至少五分钟，出现 — 代表还没有可用的读数或已到重置时间。只提供一项额度时，另一项不会被当成零。
+
+程序只检查默认会话目录里最近八天改动过的文件，每个文件最多读取末尾 1 MiB。片段可能包含对话，只在内存里提取额度，不保存或上传。用过多个账号时，记录可能属于另一个账号。如果没有读数，先在 Codex 完成一次对话再刷新。反馈问题时请勿上传真实会话记录。
+
+[MIT](LICENSE) · AprilCat Labs. Independent project, unaffiliated with OpenAI.
