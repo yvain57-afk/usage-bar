@@ -6,6 +6,12 @@ See how much of your weekly and five-hour Codex limits was left at the last reco
 
 <img src="docs/preview-en.png" width="346" alt="Weekly and five-hour demo readings in English" /> <img src="docs/preview-zh.png" width="346" alt="中文示例中的每周和五小时额度" />
 
+## Looking for 5 Mac testers · 招募 5 位试用者
+
+Use two Codex accounts or switch between coding tools? [Tell us which limits you would put side by side](https://github.com/yvain57-afk/usage-bar/issues/1). No installation needed. Please keep your account details and logs private.
+
+你会在两套 Codex 账号之间切换，或同时用多种编程工具吗？[告诉我们你想一起看到哪两个额度](https://github.com/yvain57-afk/usage-bar/issues/1)。只说工具名称即可，不需要留下联系方式或贴出日志。
+
 ## First launch
 
 Unzip, move UsageBar to Applications, then open it. The universal download is signed with Developer ID and notarized by Apple. You only need Swift if you want to build from source.
